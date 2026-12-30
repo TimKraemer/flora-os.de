@@ -87,6 +87,19 @@ dort in `hidden` eintragen.
 - `robots.txt` lässt Such- und KI-Crawler ausdrücklich zu, `sitemap.xml`,
   generiertes Open-Graph-Bild
 
+## Dateien per SFTP
+
+Vor der Next-Seite steht der nginx-Container `flora-web`
+(`deploy/flora-web.conf`). Dateien in `/opt/services/flora-web/html` haben
+Vorrang vor der Next-Seite: `speisekarte.html` dort ersetzt `/speisekarte`,
+`index.html` die Startseite. Wird die Datei gelöscht, erscheint wieder die
+Next-Fassung. Zeigt die Website nach einem Deploy etwas Altes, zuerst dort
+nachsehen.
+
+Der SFTP-Benutzer `flora-web` ist per chroot in `/opt/services/flora-web`
+eingesperrt (`/etc/ssh/sshd_config.d/20-flora-web.conf` auf scortex-vm). In
+`vorlage/` liegt eine schreibgeschützte HTML-Kopie der Seite zum Bearbeiten.
+
 ## Deployment
 
 Jeder Push auf `main` läuft durch `.github/workflows/ci.yml`:
@@ -104,7 +117,7 @@ Die Dateien in `deploy/` liegen auf dem Server in `/opt/services/flora/`. Nach
 Änderungen an ihnen von Hand kopieren:
 
 ```bash
-scp deploy/docker-compose.yaml deploy/deploy.sh deploy/rollout.sh scortex-vm:/opt/services/flora/
+scp deploy/docker-compose.yaml deploy/flora-web.conf deploy/deploy.sh deploy/rollout.sh scortex-vm:/opt/services/flora/
 ```
 
 Zurück auf eine ältere Version (die letzten drei Images liegen auf dem Server):
